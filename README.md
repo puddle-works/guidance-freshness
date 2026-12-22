@@ -59,9 +59,6 @@ Spec: [where it was agreed](http://127.0.0.1:3002/requests/5fafe6e2-be57-4c73-92
   `workflows/workflow-ncsc-guidance-freshness.yaml`
 - Delivery method: `packaged_script`
 
-This was first published as `@puddleworks/guidance-freshness`. To move from it, remove that extension
-and its model instance, then set this one up; its first check has no earlier snapshot to compare with.
-
 Install it in a swamp repo, and create the model instance the workflows run:
 
 ```bash
@@ -81,6 +78,16 @@ Run it:
 
 ```bash
 swamp workflow run @puddleworks/ncsc-guidance-freshness
+```
+
+This was first published, for a day, as `@puddleworks/guidance-freshness`. To move from it, set this
+one up as above, then remove the old one. That deletes the answers it kept, and the first check here
+has no earlier snapshot to compare with:
+
+```bash
+swamp extension rm @puddleworks/guidance-freshness
+swamp model delete guidance-freshness-model --force
+swamp workflow run @puddleworks/recipes-sync   # only where puddlerouter is set up
 ```
 
 Read the latest answer, or every one kept:
