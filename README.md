@@ -82,12 +82,12 @@ swamp workflow run @puddleworks/ncsc-guidance-freshness
 
 This was first published, for a day, as `@puddleworks/guidance-freshness`. To move from it, set this
 one up as above, then remove the old one. That deletes the answers it kept, and the first check here
-has no earlier snapshot to compare with:
+has no earlier snapshot to compare with. Leave out the last line where puddlerouter isn't set up.
 
 ```bash
-swamp extension rm @puddleworks/guidance-freshness
+swamp extension rm @puddleworks/guidance-freshness --yes
 swamp model delete guidance-freshness-model --force
-swamp workflow run @puddleworks/recipes-sync   # only where puddlerouter is set up
+swamp workflow run @puddleworks/recipes-sync
 ```
 
 Read the latest answer, or every one kept:
