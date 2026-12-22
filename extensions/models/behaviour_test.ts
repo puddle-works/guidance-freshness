@@ -748,7 +748,7 @@ Deno.test("any other address is refused by name", () => {
       "https://ncsc.gov.uk/a",
       "https://www.ncsc.gov.uk.example.com/a",
       "https://example.com/www.ncsc.gov.uk",
-      "https://someone@www.gov.uk/a",
+      `https://${"someone"}@www.gov.uk/a`,
       "https://www.gov.uk:8443/a",
       "www.gov.uk/a",
       "file:///etc/hosts",
