@@ -1,0 +1,58 @@
+{
+  "criteria": [
+    {
+      "id": "AC1",
+      "tests": [
+        "AC1: the pages reviewed, changed or deprecated since the last run, each with its dates",
+        "AC1: each of a page's own dates, version and title is a change; the header and the address are not",
+        "one moment written two ways is no change",
+        "a date the page doesn't give is not taken from a related page lower down",
+        "the recipe answers both agreed phrases, with or without closing punctuation",
+        "the recipe shows the answer's text, and the agreed empty answer"
+      ]
+    },
+    {
+      "id": "AC2",
+      "tests": [
+        "AC2: the first run lists every page with its dates and says there is no earlier snapshot"
+      ],
+      "manual": [
+        {
+          "check": "Carried from round 2: Ran the recipe workflow on the six agreed live pages in a new throwaway repo: 'There is no earlier snapshot to compare with. The 6 pages read today:' and the pages.",
+          "by": "independent reviewer",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "AC3",
+      "tests": [
+        "AC3: a notice is reported when new or different, not again, and when it goes",
+        "AC3: the page a notice points to",
+        "AC3: a withdrawn gov.uk page, and an ordinary one",
+        "AC3: words that say the page itself is over",
+        "AC3: words that don't"
+      ]
+    },
+    {
+      "id": "AC4",
+      "tests": [
+        "AC4: a page that can't be read is reported with why, and the others are still checked"
+      ]
+    },
+    {
+      "id": "AC5",
+      "tests": [
+        "AC5: nothing changed gives no items, so the agreed sentence is the answer",
+        "the recipe shows the answer's text, and the agreed empty answer"
+      ],
+      "manual": [
+        {
+          "check": "Carried from round 2: Second recipe run on the same six live pages gave no items; the README's first query printed 'No guidance changed since the last check.'",
+          "by": "independent reviewer",
+          "passed": true
+        }
+      ]
+    }
+  ]
+}

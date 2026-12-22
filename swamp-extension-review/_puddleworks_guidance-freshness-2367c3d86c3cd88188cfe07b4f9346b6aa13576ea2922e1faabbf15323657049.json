@@ -1,0 +1,82 @@
+{
+  "extension": "@puddleworks/guidance-freshness",
+  "version": "2026.12.22.1",
+  "reviewedAt": "2026-12-22T14:48:41Z",
+  "dimensions": [
+    {
+      "id": "credentials-secrets",
+      "verdict": "pass",
+      "note": "Carried from round 2: No credentials, cookies or logins; the one setting is a public address list, and addresses with a login are refused."
+    },
+    {
+      "id": "logging-quality",
+      "verdict": "pass",
+      "note": "Carried from round 2: Structured info lines at the start, at the over-6 refusal and on completion, with counts and no page text."
+    },
+    {
+      "id": "error-handling",
+      "verdict": "pass",
+      "note": "Carried from round 2: A bad list throws before any read or write; each unread page has a reason or status."
+    },
+    {
+      "id": "testing-completeness",
+      "verdict": "pass",
+      "note": "41 tests run and pass. The four notices of D1 are now in the must-match test, six more sentences in the must-not-match test, and two more fragments in the slow-page test. Some wordings are still missed or invented (E1, E2, low)."
+    },
+    {
+      "id": "idempotency-resilience",
+      "verdict": "pass",
+      "note": "Result before snapshot carried from round 2. The changed pattern took under 1 ms on every hostile 20,000-character sentence tried, and pages of about 5 MB made of notice boxes under 11 ms."
+    },
+    {
+      "id": "api-contracts",
+      "verdict": "pass",
+      "note": "Carried from round 2: Dates from both sites are kept only as plain ISO dates; 12 live ncsc.gov.uk pages were compared then. This diff changes only the notice pattern."
+    },
+    {
+      "id": "resource-management",
+      "verdict": "pass",
+      "note": "Carried from round 2: Timers cleared, bodies cancelled or capped at 5 MB, requests aborted at the limit."
+    },
+    {
+      "id": "published-surface-hygiene",
+      "verdict": "pass",
+      "note": "Carried from round 2: Both README queries work as written; no home path found in the README, code, workflows or manifest. The diff adds none."
+    },
+    {
+      "id": "schema-strictness",
+      "verdict": "pass",
+      "note": "Carried from round 2: Plain z.object schemas, no passthrough; every result field is written and none is a placeholder."
+    },
+    {
+      "id": "lifetime-gc",
+      "verdict": "pass",
+      "note": "Carried from round 2: result and snapshot are infinite with 100 versions kept, as the README says."
+    },
+    {
+      "id": "crud-completeness",
+      "verdict": "na",
+      "note": "Carried from round 2: Read-only; it manages no remote resource."
+    },
+    {
+      "id": "preflight-checks",
+      "verdict": "na",
+      "note": "Carried from round 2: No method changes anything outside swamp's own data."
+    },
+    {
+      "id": "instance-names",
+      "verdict": "pass",
+      "note": "Carried from round 2: result and snapshot are distinct; both methods write result in one schema."
+    },
+    {
+      "id": "data-access",
+      "verdict": "pass",
+      "note": "Carried from round 2: The snapshot is read as bytes on purpose, so page text is never resolved as a vault reference, and is parsed with a schema."
+    },
+    {
+      "id": "version-upgrades",
+      "verdict": "na",
+      "note": "Carried from round 2: First version, never published."
+    }
+  ]
+}
