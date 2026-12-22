@@ -85,7 +85,8 @@ Read the latest answer, or every one kept:
 ```bash
 swamp data query 'modelName == "guidance-freshness-model" && name == "result" && isLatest' \
   --select content --json | jq -r '.results[0].items[0].text // "No guidance changed since the last check."'
-swamp data query 'modelName == "guidance-freshness-model" && name == "result"' --select content --json
+swamp data query 'modelName == "guidance-freshness-model" && name == "result" && version >= 1' \
+  --select content --json | jq -r '.results[] | "\(.ranAt): \(.items[0].text // "No guidance changed since the last check.")"'
 ```
 
 It sends plain GETs to those two sites and nothing else: no login, no cookies, and at most 3

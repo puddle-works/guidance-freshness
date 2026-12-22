@@ -56,7 +56,7 @@ export function sentences(html: string): Sentence[] {
   const hrefs: string[] = [];
   // A link becomes a mark no page can hold, so it survives the tags' removal.
   const marked = html.replace(/[\uE000\uE001]/g, "").replace(
-    /<a\b[^>]*?\shref\s*=\s*(?:"([^"]*)"|'([^']*)')[^>]*>/gi,
+    /<a\s(?:[^<>]{0,500}?\s)?href\s{0,9}=\s{0,9}(?:"([^"<>]*)"|'([^'<>]*)')[^<>]*>/gi,
     (_all, double, single) => {
       hrefs.push(decode(double ?? single).trim());
       return `\uE000${hrefs.length - 1}\uE001`;
@@ -64,10 +64,10 @@ export function sentences(html: string): Sentence[] {
   );
   return marked
     .replace(
-      /<\/?(?:p|div|li|ul|ol|h[1-6]|br|section|tr|td|th)\b[^>]*>/gi,
+      /<\/?(?:p|div|li|ul|ol|h[1-6]|br|section|tr|td|th)\b[^<>]*>/gi,
       "\n",
     )
-    .replace(/<[^>]*>/g, "")
+    .replace(/<[^<>]*>/g, "")
     .split("\n")
     .flatMap((block) => block.split(/(?<=[.!?])\s+/))
     .map((part) => {
@@ -112,9 +112,18 @@ export function day(date: string, withTime = false): string {
   return withTime ? `${text} ${p.hour}:${p.minute}` : text;
 }
 
-/** `value` when it is a date that can be read, else null. */
+const ISO_DATE =
+  /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,9})?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/;
+
+/** Whether two dates are the same moment, however they are written, or both missing. */
+export function sameDate(a: string | null, b: string | null): boolean {
+  return a === b ||
+    (a !== null && b !== null && Date.parse(a) === Date.parse(b));
+}
+
+/** `value` when it is a plain ISO date or time that can be read, else null. */
 export function dateOrNull(value: unknown): string | null {
-  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}/.test(value) &&
+  return typeof value === "string" && ISO_DATE.test(value) &&
       !Number.isNaN(Date.parse(value))
     ? value
     : null;

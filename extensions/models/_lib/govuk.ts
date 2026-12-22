@@ -17,7 +17,7 @@ const text = (v: unknown) => typeof v === "string" ? v : "";
 /** An ordinary page has an empty object here, not nothing. */
 function notice(value: unknown, address: string): Notice | null {
   if (!isObject(value)) return null;
-  const all = sentences(text(value.explanation));
+  const all = sentences(text(value.explanation).slice(0, 20_000));
   const since = dateOrNull(value.withdrawn_at);
   if (all.length === 0 && !since) return null;
   return {

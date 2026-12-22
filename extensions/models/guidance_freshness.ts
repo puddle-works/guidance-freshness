@@ -243,6 +243,7 @@ export const model = {
       arguments: RunArgsSchema,
       execute: async (args: RunArgs, context: MethodContext) => {
         const checkedAt = new Date().toISOString();
+        context.logger?.info("Checking the pages on the list", {});
         const readings = await behaviour.run(args, context.globalArgs);
         return await finish(args, context, readings, checkedAt);
       },
@@ -253,8 +254,12 @@ export const model = {
       arguments: RunArgsSchema,
       execute: async (args: RunArgs, context: MethodContext) => {
         const start = Date.now();
+        context.logger?.info("Checking the pages on the list for a phrase", {});
         const count = parsePages(context.globalArgs.pages).length;
         if (count > PHRASE_PAGES) {
+          context.logger?.info("More than {most} pages, so none is read", {
+            most: PHRASE_PAGES,
+          });
           const result: Result = {
             args,
             items: [{

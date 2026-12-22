@@ -6,6 +6,7 @@
 import { z } from "npm:zod@4";
 import { type Details, DetailsSchema } from "./details.ts";
 import type { Reading } from "./read.ts";
+import { sameDate } from "./text.ts";
 
 /** What is known of a page: its details when it was last read. */
 export const KnownSchema = z.object({
@@ -44,22 +45,19 @@ export interface Compared {
   kind: Kind;
 }
 
-/** The details compared one by one, beside the notice. */
-export const FIELDS = [
-  "title",
-  "published",
-  "reviewed",
-  "modified",
-  "version",
-] as const;
-
 function kindOf(before: Details, after: Details): Kind {
   const [was, is] = [before.notice, after.notice];
   if (is && (is.text !== was?.text || is.link !== was?.link)) {
     return "deprecated";
   }
-  if (after.reviewed && after.reviewed !== before.reviewed) return "reviewed";
-  return (was && !is) || FIELDS.some((f) => before[f] !== after[f])
+  if (after.reviewed && !sameDate(before.reviewed, after.reviewed)) {
+    return "reviewed";
+  }
+  return (was && !is) || before.title !== after.title ||
+      before.version !== after.version ||
+      (["published", "reviewed", "modified"] as const).some((date) =>
+        !sameDate(before[date], after[date])
+      )
     ? "changed"
     : "same";
 }

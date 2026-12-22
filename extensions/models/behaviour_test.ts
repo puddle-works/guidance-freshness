@@ -15,10 +15,10 @@ import {
 } from "jsr:@std/assert@1.0.19";
 import { FakeTime } from "jsr:@std/testing@1.0.21/time";
 import { stub } from "jsr:@std/testing@1.0.21/mock";
-import { endsThePage } from "./_lib/ncsc.ts";
+import { endsThePage, readNcsc } from "./_lib/ncsc.ts";
 import { pageAddress, parsePages } from "./_lib/pages.ts";
 import { MAX_BYTES, readPages } from "./_lib/read.ts";
-import { clean, day } from "./_lib/text.ts";
+import { clean, dateOrNull, day } from "./_lib/text.ts";
 import { model, type Result, ResultSchema } from "./guidance_freshness.ts";
 
 const NOW = "2026-12-22T14:00:00.000Z";
@@ -126,11 +126,13 @@ async function onClock<T>(time: FakeTime, work: Promise<T>): Promise<T> {
 function swamp() {
   const files = new Map<string, string>();
   const order: string[] = [];
+  const logged: string[] = [];
   let failResult = false;
   const context = (pages: string) => ({
     globalArgs: { pages },
     modelType: "t",
     modelId: "m",
+    logger: { info: (message: string) => void logged.push(message) },
     writeResource: (
       spec: string,
       name: string,
@@ -173,6 +175,7 @@ function swamp() {
   return {
     files,
     order,
+    logged,
     check,
     fail: (on: boolean) => failResult = on,
     snapshot: () => JSON.parse(files.get("snapshot")!),
@@ -271,6 +274,16 @@ Deno.test("AC1: each of a page's own dates, version and title is a change; the h
   assertEquals(text, null);
   assertEquals(result.pages[0].address, B);
   assertEquals(result.pages[0].lastModified, "2026-12-22T09:40:14.000Z");
+});
+
+Deno.test("one moment written two ways is no change", async () => {
+  const P = `${G}/x`, API = `${G}/api/content/x`;
+  const s = swamp();
+  await s.check({ [API]: json(govuk()) }, P);
+  const { text } = await s.check({
+    [API]: json(govuk({ public_updated_at: "2026-03-13T16:20:49Z" })),
+  }, P);
+  assertEquals(text, null);
 });
 
 Deno.test("two times on one day are both shown", async () => {
@@ -424,6 +437,8 @@ Deno.test("AC3: words that say the page itself is over", () => {
       "This collection is being replaced.",
       "These design patterns have been formally deprecated.",
       "Please note: this document will soon be retired.",
+      "This collection of guidance has been withdrawn.",
+      "Please note that this page is no longer supported.",
       "Superseded by the cross domain collection.",
       "Withdrawn: see the new page",
       "Withdrawn 5 May 2026",
@@ -448,6 +463,11 @@ Deno.test("AC3: words that don't", () => {
       "This guidance explains why TLS 1.0 has been deprecated.",
       "This guidance is not deprecated.",
       "This guidance was updated on 5 May 2026.",
+      "The algorithms in this guidance are deprecated.",
+      "Some sections of this guidance have been withdrawn.",
+      "This section of the guidance has been withdrawn.",
+      "If this guidance is withdrawn, we will say so.",
+      "This explains how pages are archived.",
       "Deprecated protocols should be disabled.",
       "Deprecated 3DES ciphers must be disabled.",
       "Deprecated in TLS 1.3, RC4 must be disabled.",
@@ -635,6 +655,41 @@ Deno.test("AC4: moved gov.uk pages are followed", async () => {
   }
 });
 
+Deno.test("a date the page doesn't give is not taken from a related page lower down", () => {
+  const seen = (page: Page) => readNcsc(ncsc(page), A);
+  assertEquals(seen({ published: null })?.published, null);
+  assertEquals(seen({ published: null })?.reviewed, "2019-05-21T12:00:00Z");
+  assertEquals(seen({ published: null, reviewed: null })?.published, null);
+  assertEquals(seen({ published: null, reviewed: null })?.version, "1.0");
+});
+
+Deno.test("a page made to be slow to read is read quickly all the same", () => {
+  for (
+    const part of [
+      "<h4 ",
+      "<h4>",
+      "<!--",
+      "<script ",
+      "<script>",
+      "<title>",
+      '<a class="',
+      '<div class="border-l-snippet-accent">',
+      '<div class="border-l-snippet-accent ',
+      '<a href="',
+      "border-l-snippet-accent",
+      "this ",
+      " ",
+    ]
+  ) {
+    const start = performance.now();
+    const many = part.repeat(Math.ceil(1_000_000 / part.length));
+    readNcsc(many, A);
+    readNcsc(ncsc({ box: many }), A);
+    const took = performance.now() - start;
+    assert(took < 2000, `${part}: ${Math.round(took)} ms`);
+  }
+});
+
 // ---- AC5
 
 Deno.test("AC5: nothing changed gives no items, so the agreed sentence is the answer", async () => {
@@ -678,6 +733,22 @@ Deno.test("requests start at least a second apart, redirects included, and a slo
     if (i > 0) assert(at - net.asked[i - 1][1] >= 1000, `${url} at ${at}`);
   });
   assert(net.asked[3][1] < 3200, "the last start waited for the slow page");
+});
+
+Deno.test("a run logs that it starts, and a phrase that it reads nothing", async () => {
+  const s = swamp();
+  await s.check({ [A]: html(ncsc()) });
+  assertEquals(s.logged, [
+    "Checking the pages on the list",
+    "Read {read} of {all} pages",
+  ]);
+  s.logged.length = 0;
+  const seven = Array.from({ length: 7 }, (_, i) => `${N}/guidance/p${i}`);
+  await s.check({}, seven.join(" "), "runFromPhrase");
+  assertEquals(s.logged, [
+    "Checking the pages on the list for a phrase",
+    "More than {most} pages, so none is read",
+  ]);
 });
 
 Deno.test("a phrase is answered for six pages, and reads nothing for seven", async () => {
@@ -832,6 +903,28 @@ Deno.test("page text is one safe, short line", async () => {
   const { title, notice } = result.pages[0].details!;
   assertEquals([[...title].length, [...notice!.text].length], [201, 501]);
   assert(!text!.includes("\uE000"));
+});
+
+Deno.test("only a plain ISO date is a date", () => {
+  for (
+    const good of [
+      "2025-03-12",
+      "2018-07-15T12:00:00Z",
+      "2014-04-07T00:00:00+01:00",
+      "2026-03-13T16:20:49.123Z",
+    ]
+  ) assertEquals(dateOrNull(good), good);
+  for (
+    const bad of [
+      "2026-01-01 (${{ vault.get(a, b) }})",
+      "2026-01-01\u001b[31m",
+      "2026-13-01",
+      "15 July 2018",
+      "",
+      null,
+      20260101,
+    ]
+  ) assertEquals(dateOrNull(bad), null, String(bad));
 });
 
 Deno.test("dates are days in London", () => {

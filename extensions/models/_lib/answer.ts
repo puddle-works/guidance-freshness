@@ -5,7 +5,7 @@
  */
 import type { Compared, Kind } from "./compare.ts";
 import type { Details, Notice } from "./details.ts";
-import { day } from "./text.ts";
+import { day, sameDate } from "./text.ts";
 
 const pagesText = (n: number) => `${n} page${n === 1 ? "" : "s"}`;
 const minute = (date: string) =>
@@ -17,8 +17,9 @@ function dated(
   is: string | null,
   was: string | null | undefined,
   show: (value: string, full: boolean) => string,
+  same: (a: string | null, b: string | null) => boolean = sameDate,
 ): string | null {
-  if (was === undefined || was === is) {
+  if (was === undefined || same(was, is)) {
     return is && `${name} ${show(is, false)}`;
   }
   if (is === null) return `${name} no longer given (was ${show(was!, false)})`;
@@ -60,7 +61,13 @@ function pageLines({ reading, known }: Compared): string[] {
     dated("published", is.published, was?.published, date),
     dated("reviewed", is.reviewed, was?.reviewed, date),
     dated("modified", is.modified, was?.modified, date),
-    dated("version", is.version, was?.version, (value) => value),
+    dated(
+      "version",
+      is.version,
+      was?.version,
+      (value) => value,
+      (a, b) => a === b,
+    ),
   ].filter((part) => part !== null);
   return [
     `- ${is.title}`,
