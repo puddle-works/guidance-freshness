@@ -1,12 +1,13 @@
 manifestVersion: 1
 name: "@puddleworks/guidance-freshness"
 version: "2026.12.22.1"
-description: "For a set list of ncsc.gov.uk and gov.uk guidance pages, record each page's title, dates, version and any deprecated, withdrawn or superseded notice as a snapshot, and answer what changed since the previous one, with plain page reads and without calling a model."
+description: "For a set list of ncsc.gov.uk and gov.uk guidance pages, record each page's title, dates, version and any deprecated, withdrawn or superseded notice as a snapshot, and answer what changed since the previous one."
 repository: "https://github.com/puddle-works/guidance-freshness"
 license: MIT
-visibility: private
+visibility: public
 labels:
   - puddlerouter-recipe
+  - effects-read
 additionalFiles:
   - README.md
   - LICENSE

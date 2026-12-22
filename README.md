@@ -4,11 +4,48 @@ For a set list of ncsc.gov.uk and gov.uk guidance pages, record each page's titl
 
 ## For the user
 
-Your builder will give you a one-line command to run it. It asks for the values below.
+Ask for it, where puddlerouter is set up: "ncsc guidance changes" or "check ncsc guidance". Or run
+the one-line command your builder gives you. It needs nothing from you.
 
-It needs nothing from you.
+**You get:** the pages on the list that were reviewed, changed or deprecated since the last check,
+each with its dates, then any page that could not be read and why. When nothing changed and every
+page was read, the answer is "No guidance changed since the last check." The first check lists
+every page with its dates.
 
-**You get:** One snapshot per run. For each page: its address, title, published date, reviewed date, the modified date the page itself gives, the Last-Modified header, version, and any deprecated, withdrawn or superseded notice with the page it points to; or that it could not be read, with its HTTP status or that there was no answer. ncsc.gov.uk pages are read from their markup with fixed patterns, and a notice counts only when it is in the page's notice box, not in its text; gov.uk pages are read from the gov.uk content API. The answer lists the pages that are different from the previous snapshot, each with its dates: reviewed (a new reviewed date), changed (a new title, published date, modified date or version, or a notice that is gone) or deprecated (a new or different notice, with the page it points to), then every page that could not be read. The Last-Modified header is recorded but never counts as a change on its own. A page that could not be read keeps its last known details for the next comparison. On the first run every page is listed with its dates and the answer says there is no earlier snapshot; a page added to the list later is listed as new. When nothing is different and every page was read, the answer is "No guidance changed since the last check." Page reads start at least one second apart.
+The answer looks like this:
+
+```text
+2 of 6 pages are different since the last check (2026-12-01 09:30 UTC).
+Deprecated:
+- Security principles for widgets
+  https://www.ncsc.gov.uk/collection/widget-principles
+  published 21 Jan 2021, reviewed 21 Apr 2026 (was 21 Jan 2021), version 1.0
+  new notice: "These principles will be replaced by the new widget architecture." It points to https://www.ncsc.gov.uk/collection/widgets
+Changed:
+- Using widgets safely
+  https://www.ncsc.gov.uk/guidance/using-widgets
+  published 15 Oct 2025, reviewed 15 Oct 2025, modified 2 Dec 2026 (was 15 Oct 2025), version 1.2 (was 1.1)
+Could not be read:
+- https://www.ncsc.gov.uk/guidance/old-widgets (HTTP 404); last read 1 Dec 2026
+```
+
+Good to know:
+
+- **Only what a page says of itself counts:** its title, published, reviewed and modified dates,
+  version, and a deprecated, withdrawn or superseded notice. An edit that touches none of these is
+  not seen, and that is more likely on ncsc.gov.uk's collection pages, which give no modified date.
+- **The Last-Modified header is kept but never counts as a change.** It moves for every page when
+  the site is rebuilt.
+- **A notice is reported once,** when it is new or different. A page that stays deprecated is not
+  repeated at every check.
+- **A notice on ncsc.gov.uk counts only in one of a page's notice boxes,** and when it says so of the
+  page itself, such as "This guidance has been withdrawn". Other wording can be missed, and advice
+  in such a box that starts like a notice ("Deprecated in 2018, …") can be taken for one. A page that
+  only another page calls deprecated is not reported.
+- **Every check counts,** however it was asked for. Ask twice in a row and the second answer says
+  nothing changed. Every answer is kept, so one you missed can be read again (below).
+- **A page that can't be read keeps its last known details,** and is compared with them once it can.
+- gov.uk gives no reviewed date or version. PDFs are not read.
 
 ## For the builder
 
@@ -26,8 +63,15 @@ Create the model instance the workflow runs:
 
 ```bash
 swamp model create @puddleworks/guidance-freshness guidance-freshness-model \
-  --global-arg pages=<pages>
+  --global-arg "pages=https://www.ncsc.gov.uk/collection/cloud https://www.gov.uk/government/publications/cyber-essentials-scheme-overview"
 ```
+
+`pages` is the list: full https addresses on www.ncsc.gov.uk or www.gov.uk, separated by spaces,
+commas or new lines. A query or `#part` is left off.
+
+**A phrase is answered for up to 6 pages.** Pages are read at most one a second, and a phrase has
+only seconds; what is not read 7.5 seconds after the start is reported as unread. With a longer list
+the phrase says to run the workflow, which takes any number.
 
 Run it:
 
@@ -35,12 +79,25 @@ Run it:
 swamp workflow run @puddleworks/guidance-freshness
 ```
 
+Read the latest answer, or every one kept:
+
+```bash
+swamp data query 'modelName == "guidance-freshness-model" && name == "result" && isLatest' \
+  --select content --json | jq -r '.results[0].items[0].text // "No guidance changed since the last check."'
+swamp data query 'modelName == "guidance-freshness-model" && name == "result"' --select content --json
+```
+
+It sends plain GETs to those two sites and nothing else: no login, no cookies, and at most 3
+redirects a page, never to another site. It writes only swamp's own data: `result`, the answer and
+every page behind it, and `snapshot`, what the next run compares with, 100 versions of each. The
+recipe is `workflows/workflow-guidance-freshness-recipe.yaml`; it calls the method `runFromPhrase`.
+
 Test it:
 
 ```bash
 DENO=$(swamp doctor extensions --json | jq -r '.denoPath')
 $DENO check extensions/models/guidance_freshness.ts
-$DENO test extensions/models/guidance_freshness_test.ts
+$DENO test --allow-read extensions/models/
 ```
 
 CI (`.github/workflows/ci.yml`) runs the tests and a publish dry run. The
