@@ -1,5 +1,5 @@
-id: 32d6f007-17dd-4940-a603-78b14c7b058e
-name: "@puddleworks/guidance-freshness"
+id: 873f03e8-e8b0-40e0-8458-dbede718b871
+name: "@puddleworks/ncsc-guidance-freshness"
 description: "For a set list of ncsc.gov.uk and gov.uk guidance pages, record each page's title, dates, version and any deprecated, withdrawn or superseded notice as a snapshot, and answer what changed since the previous one, with plain page reads and without calling a model."
 version: 1
 tags:
@@ -14,7 +14,7 @@ inputs:
 
 jobs:
   - name: main
-    description: "Run guidance-freshness once with the user's inputs."
+    description: "Run ncsc-guidance-freshness once with the user's inputs."
     dependsOn: []
     weight: 0
     steps:
@@ -25,6 +25,6 @@ jobs:
         allowFailure: false
         task:
           type: model_method
-          modelIdOrName: guidance-freshness-model
+          modelIdOrName: ncsc-guidance-freshness-model
           methodName: run
           inputs: {}

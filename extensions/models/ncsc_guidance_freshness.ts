@@ -1,5 +1,5 @@
 /**
- * @puddleworks/guidance-freshness — NCSC guidance freshness and status tracker
+ * @puddleworks/ncsc-guidance-freshness — NCSC guidance freshness and status tracker
  *
  * For a set list of ncsc.gov.uk and gov.uk guidance pages, record each page's
  * title, dates, version and any deprecated, withdrawn or superseded notice as a
@@ -11,7 +11,7 @@
  * - Summarising what the guidance says
  * - Sites other than ncsc.gov.uk and gov.uk
  *
- * First drafted by puddleworks-factory from the app spec `guidance-freshness`.
+ * First drafted by puddleworks-factory from the app spec `ncsc-guidance-freshness`.
  *
  * @module
  */
@@ -214,9 +214,9 @@ async function finish(
 const PURPOSE =
   "For a set list of ncsc.gov.uk and gov.uk guidance pages, record each page's title, dates, version and any deprecated, withdrawn or superseded notice as a snapshot, and answer what changed since the previous one.";
 
-/** The `@puddleworks/guidance-freshness` model: `run` checks the whole list, `runFromPhrase` a short one in time for a phrase. */
+/** The `@puddleworks/ncsc-guidance-freshness` model: `run` checks the whole list, `runFromPhrase` a short one in time for a phrase. */
 export const model = {
-  type: "@puddleworks/guidance-freshness",
+  type: "@puddleworks/ncsc-guidance-freshness",
   version: "2026.12.22.1",
   globalArguments: GlobalArgsSchema,
   resources: {
@@ -264,7 +264,7 @@ export const model = {
             args,
             items: [{
               text:
-                `The list has ${count} pages. A phrase is answered for up to ${PHRASE_PAGES}. To check them all, run: swamp workflow run @puddleworks/guidance-freshness`,
+                `The list has ${count} pages. A phrase is answered for up to ${PHRASE_PAGES}. To check them all, run: swamp workflow run @puddleworks/ncsc-guidance-freshness`,
             }],
             pages: [],
             previousCheckAt: null,

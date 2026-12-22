@@ -91,7 +91,7 @@ async function get(url: string, fetch: Fetch, ms: number): Promise<Answer> {
       const response = await fetch(url, {
         redirect: "manual",
         signal: stop.signal,
-        headers: { "user-agent": "guidance-freshness (swamp extension)" },
+        headers: { "user-agent": "ncsc-guidance-freshness (swamp extension)" },
       });
       const { status, headers } = response;
       const seen = {

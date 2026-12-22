@@ -1,5 +1,5 @@
 /**
- * Tests for @puddleworks/guidance-freshness.
+ * Tests for @puddleworks/ncsc-guidance-freshness.
  *
  * Run with the "Test it" command in README.md.
  *
@@ -14,7 +14,7 @@ import {
   model,
   ResultSchema,
   RunArgsSchema,
-} from "./guidance_freshness.ts";
+} from "./ncsc_guidance_freshness.ts";
 
 /** Values for the required inputs. */
 const REQUIRED = {};
@@ -26,7 +26,7 @@ const REQUIRED = {};
 const SETTINGS: GlobalArgs = { pages: "example" };
 
 Deno.test("model type matches the app spec", () => {
-  assertEquals(model.type, "@puddleworks/guidance-freshness");
+  assertEquals(model.type, "@puddleworks/ncsc-guidance-freshness");
 });
 
 Deno.test("run arguments are exactly the specification inputs", () => {

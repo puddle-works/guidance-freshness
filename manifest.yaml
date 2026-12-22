@@ -1,8 +1,8 @@
 manifestVersion: 1
-name: "@puddleworks/guidance-freshness"
+name: "@puddleworks/ncsc-guidance-freshness"
 version: "2026.12.22.1"
 description: "For a set list of ncsc.gov.uk and gov.uk guidance pages, record each page's title, dates, version and any deprecated, withdrawn or superseded notice as a snapshot, and answer what changed since the previous one."
-repository: "https://github.com/puddle-works/guidance-freshness"
+repository: "https://github.com/puddle-works/ncsc-guidance-freshness"
 license: MIT
 visibility: public
 labels:
@@ -11,9 +11,9 @@ labels:
 additionalFiles:
   - README.md
   - LICENSE
-  - guidance-freshness.app-definition.json
+  - ncsc-guidance-freshness.app-definition.json
 models:
-  - guidance_freshness.ts
+  - ncsc_guidance_freshness.ts
 workflows:
-  - workflow-guidance-freshness.yaml
-  - workflow-guidance-freshness-recipe.yaml
+  - workflow-ncsc-guidance-freshness.yaml
+  - workflow-ncsc-guidance-freshness-recipe.yaml

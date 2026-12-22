@@ -1,0 +1,30 @@
+id: 17c9774d-c0b1-4c15-83c0-79aa3005ae78
+name: "@puddleworks/ncsc-guidance-freshness-recipe"
+description: "Answer the phrases agreed for ncsc-guidance-freshness."
+version: 1
+tags:
+  maxReruns: "3"
+  maxWallClock: "1m"
+  puddlerouterRecipe: '{"id":"ncsc-guidance-freshness","extension":"@puddleworks/ncsc-guidance-freshness","pattern":"^(?:ncsc guidance changes|check ncsc guidance)(?: ?[?.!]+)?$","dataName":"result","inputs":{},"each":{"path":"items","line":"{text}"},"template":"{lines}","empty":"No guidance changed since the last check.","source":{"url":"http://127.0.0.1:3002/requests/5fafe6e2-be57-4c73-929d-604e5b4242d1","version":1}}'
+
+inputs:
+  type: object
+  properties: {}
+  required: []
+
+jobs:
+  - name: main
+    description: "Run ncsc-guidance-freshness once for a phrase agreed for it."
+    dependsOn: []
+    weight: 0
+    steps:
+      - name: run
+        description: "Check a list of up to 6 pages in time for a phrase: the pages reviewed, changed or deprecated since the previous snapshot, each with its dates, then any that could not be read. A longer list is not checked; the answer says to run the workflow."
+        dependsOn: []
+        weight: 0
+        allowFailure: false
+        task:
+          type: model_method
+          modelIdOrName: ncsc-guidance-freshness-model
+          methodName: runFromPhrase
+          inputs: {}

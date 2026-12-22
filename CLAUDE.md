@@ -79,9 +79,9 @@ It holds one puddle: one extension with one bounded purpose.
 [ui]: https://github.com/puddle-works/puddleworks-capture/blob/main/docs/adr/ADR-006-preact-on-the-server.md
 
 <!-- BEGIN puddleworks-factory app section -->
-# guidance-freshness
+# ncsc-guidance-freshness
 
-NCSC guidance freshness and status tracker. Built by puddleworks-factory from the app spec `guidance-freshness`;
+NCSC guidance freshness and status tracker. Built by puddleworks-factory from the app spec `ncsc-guidance-freshness`;
 the specification below was agreed before it was handed over.
 
 Spec: [where it was agreed](http://127.0.0.1:3002/requests/5fafe6e2-be57-4c73-929d-604e5b4242d1), version 1, hash `a52923ffbd9fde9c12b8cd6d6edcf1d1550a313b80163143d2700f910c34e4eb`.
@@ -119,13 +119,13 @@ These phrases were agreed for this app, and must keep working:
 - "ncsc guidance changes"
 - "check ncsc guidance"
 
-`workflows/workflow-guidance-freshness-recipe.yaml` sends them to `runFromPhrase`, which answers for
+`workflows/workflow-ncsc-guidance-freshness-recipe.yaml` sends them to `runFromPhrase`, which answers for
 up to 6 pages; the main workflow calls `run`, which takes any number. `recipe_test.ts` holds what
 the pattern answers and what it leaves alone. The recipe has 10 seconds to answer before the router
 gives up, and pages are read at most one a second. The manifest's `effects-read` label is right only
 while the methods change nothing outside swamp's data.
 
-Whoever installs it needs the model instance `guidance-freshness-model` with its `pages` set. A
+Whoever installs it needs the model instance `ncsc-guidance-freshness-model` with its `pages` set. A
 collective other than `@puddleworks` also needs an `allow:` entry in their `puddlerouter.yaml`.
 
 <!-- END puddleworks-factory app section -->

@@ -6,10 +6,10 @@
  */
 import { assertEquals, assertMatch } from "jsr:@std/assert@1.0.19";
 import { parse } from "jsr:@std/yaml@1.0.10";
-import { model } from "./guidance_freshness.ts";
+import { model } from "./ncsc_guidance_freshness.ts";
 
 const file = new URL(
-  "../../workflows/workflow-guidance-freshness-recipe.yaml",
+  "../../workflows/workflow-ncsc-guidance-freshness-recipe.yaml",
   import.meta.url,
 );
 const workflow = parse(await Deno.readTextFile(file)) as {

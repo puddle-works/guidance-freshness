@@ -1,5 +1,5 @@
 /**
- * Tests of what @puddleworks/guidance-freshness does, one or more per
+ * Tests of what @puddleworks/ncsc-guidance-freshness does, one or more per
  * acceptance criterion. The pages are made up, in the shape of the real markup;
  * nothing here uses the network.
  *
@@ -19,7 +19,7 @@ import { endsThePage, readNcsc } from "./_lib/ncsc.ts";
 import { pageAddress, parsePages } from "./_lib/pages.ts";
 import { MAX_BYTES, readPages } from "./_lib/read.ts";
 import { clean, dateOrNull, day } from "./_lib/text.ts";
-import { model, type Result, ResultSchema } from "./guidance_freshness.ts";
+import { model, type Result, ResultSchema } from "./ncsc_guidance_freshness.ts";
 
 const NOW = "2026-12-22T14:00:00.000Z";
 const N = "https://www.ncsc.gov.uk";
@@ -775,7 +775,7 @@ Deno.test("a phrase is answered for six pages, and reads nothing for seven", asy
   const seven = await s.check(site(7), undefined, "runFromPhrase");
   assertEquals(
     seven.text,
-    "The list has 7 pages. A phrase is answered for up to 6. To check them all, run: swamp workflow run @puddleworks/guidance-freshness",
+    "The list has 7 pages. A phrase is answered for up to 6. To check them all, run: swamp workflow run @puddleworks/ncsc-guidance-freshness",
   );
   assertEquals(seven.asked, []);
   assertEquals(s.files.get("snapshot"), kept);
