@@ -1,0 +1,93 @@
+{
+  "format": "puddleworks.dev/outcome-spec/v1",
+  "request": {
+    "id": "5fafe6e2-be57-4c73-929d-604e5b4242d1",
+    "title": "NCSC guidance freshness and status tracker",
+    "initialDescription": "Fetches a list of ncsc.gov.uk (and gov.uk) guidance URLs and pulls out the published, reviewed and modified dates, the version and any deprecation notice, stores these as snapshots, and reports which pages were reviewed, changed or deprecated since the last run.",
+    "currentProcess": "Done by hand today, reading one guidance page at a time.",
+    "url": "http://127.0.0.1:3002/requests/5fafe6e2-be57-4c73-929d-604e5b4242d1"
+  },
+  "specification": {
+    "version": 1,
+    "problemStatement": "For the NCSC opportunity map and compliance evidence, I read ncsc.gov.uk guidance pages one by one to find their published and reviewed dates and whether they are deprecated or superseded. Nothing records what I found, so I cannot tell which pages changed since I last looked.",
+    "desiredOutcome": "A swamp behavior, @puddleworks/guidance-freshness, that for a list of ncsc.gov.uk and gov.uk guidance URLs records each page's title, published, reviewed and last-modified dates, version, and any deprecation or superseded notice, and answers what changed since the previous run. A recipe answers \"ncsc guidance changes\" without calling a model.",
+    "scope": {
+      "in": [
+        "A list of guidance URLs on ncsc.gov.uk and gov.uk, set once as a setting",
+        "Per page: title, published date, reviewed date, last-modified header, version text and any deprecated, withdrawn or superseded notice with the link it points to",
+        "Reading the dates from the page's markup with fixed patterns, and the gov.uk content API for gov.uk pages",
+        "A snapshot per run in swamp data, and the changes since the previous one: newly reviewed, changed, deprecated, unreachable"
+      ],
+      "out": [
+        "Finding new guidance pages or crawling collections",
+        "Summarising what the guidance says",
+        "Sites other than ncsc.gov.uk and gov.uk"
+      ]
+    },
+    "constraints": [
+      "Read-only: plain HTTP GETs, at most one request a second",
+      "Answered without calling any model"
+    ],
+    "assumptions": [
+      "The pages are public and need no login"
+    ],
+    "acceptanceCriteria": [
+      {
+        "id": "AC1",
+        "text": "Asked \"ncsc guidance changes\", it fetches every listed page and answers the pages reviewed, changed or deprecated since the previous run, each with its dates"
+      },
+      {
+        "id": "AC2",
+        "text": "On the first run, it lists every page with its dates and says there is no earlier snapshot"
+      },
+      {
+        "id": "AC3",
+        "text": "A page with a deprecation or superseded notice is reported as deprecated, with the page it points to"
+      },
+      {
+        "id": "AC4",
+        "text": "A page that cannot be fetched is reported as unreachable with its HTTP status and the others are still checked"
+      },
+      {
+        "id": "AC5",
+        "text": "When nothing changed, the answer is \"No guidance changed since the last check.\""
+      }
+    ],
+    "recipe": {
+      "examples": [
+        {
+          "phrase": "ncsc guidance changes",
+          "answer": "Each listed guidance page reviewed, changed or deprecated since the last check, with its published and reviewed dates, then any page that could not be fetched."
+        },
+        {
+          "phrase": "check ncsc guidance",
+          "answer": "The same."
+        }
+      ],
+      "pieces": [],
+      "whenEmpty": "No guidance changed since the last check.",
+      "candidateExtensions": []
+    },
+    "effects": {
+      "kind": "read",
+      "changes": []
+    }
+  },
+  "agreement": {
+    "agreedBy": {
+      "name": "owner",
+      "email": ""
+    },
+    "agreedAt": "2026-11-30T17:41:08.285Z",
+    "specHash": "a52923ffbd9fde9c12b8cd6d6edcf1d1550a313b80163143d2700f910c34e4eb"
+  },
+  "participants": [
+    {
+      "role": "outcome_owner",
+      "name": "owner",
+      "email": ""
+    }
+  ],
+  "openQuestions": [],
+  "exportedAt": "2026-12-22T13:59:53.875Z"
+}

@@ -1,0 +1,13 @@
+{
+  "apiVersion": "puddleworks.dev/app-definition/v1",
+  "kind": "AppDefinition",
+  "extension": "@puddleworks/guidance-freshness",
+  "workflow": "@puddleworks/guidance-freshness",
+  "settings": [
+    {
+      "name": "pages",
+      "description": "The guidance pages to check: full https addresses on www.ncsc.gov.uk or www.gov.uk, separated by spaces, commas or new lines. A phrase is answered for up to 6 pages; a longer list is checked with the workflow.",
+      "sensitive": false
+    }
+  ]
+}

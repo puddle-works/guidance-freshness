@@ -77,3 +77,96 @@ It holds one puddle: one extension with one bounded purpose.
 
 [adr]: https://github.com/puddle-works/puddleworks-apps/blob/main/docs/adr/ADR-004-one-repo-per-puddle.md
 [ui]: https://github.com/puddle-works/puddleworks-capture/blob/main/docs/adr/ADR-006-preact-on-the-server.md
+
+<!-- BEGIN puddleworks-factory app section -->
+# guidance-freshness
+
+NCSC guidance freshness and status tracker. Built by puddleworks-factory from the app spec `guidance-freshness`;
+the specification below was agreed before it was handed over.
+
+Spec: [where it was agreed](http://127.0.0.1:3002/requests/5fafe6e2-be57-4c73-929d-604e5b4242d1), version 1, hash `a52923ffbd9fde9c12b8cd6d6edcf1d1550a313b80163143d2700f910c34e4eb`.
+
+## Bounded purpose
+
+For a set list of ncsc.gov.uk and gov.uk guidance pages, record each page's title, dates, version and any deprecated, withdrawn or superseded notice as a snapshot, and answer what changed since the previous one, with plain page reads and without calling a model.
+
+## Inputs (the run form)
+
+None.
+
+## Settings (set once per model instance)
+
+- `pages` — The guidance pages to check: full https addresses on www.ncsc.gov.uk or www.gov.uk, separated by spaces, commas or new lines. A phrase is answered for up to 6 pages; a longer list is checked with the workflow.
+
+## Output
+
+One snapshot per run. For each page: its address, title, published date, reviewed date, the modified date the page itself gives, the Last-Modified header, version, and any deprecated, withdrawn or superseded notice with the page it points to; or that it could not be read, with its HTTP status or that there was no answer. ncsc.gov.uk pages are read from their markup with fixed patterns, and a notice counts only when it is in the page's notice box, not in its text; gov.uk pages are read from the gov.uk content API. The answer lists the pages that are different from the previous snapshot, each with its dates: reviewed (a new reviewed date), changed (a new title, published date, modified date or version, or a notice that is gone) or deprecated (a new or different notice, with the page it points to), then every page that could not be read. The Last-Modified header is recorded but never counts as a change on its own. A page that could not be read keeps its last known details for the next comparison. On the first run every page is listed with its dates and the answer says there is no earlier snapshot; a page added to the list later is listed as new. When nothing is different and every page was read, the answer is "No guidance changed since the last check." Page reads start at least one second apart.
+
+## Out of scope
+
+- Finding new guidance pages or crawling collections
+- Summarising what the guidance says
+- Sites other than ncsc.gov.uk and gov.uk
+
+Anything on this list, or anything beyond the purpose above, needs a new
+spec. Do not add it here, and do not add permissions or secrets the
+settings above do not name.
+
+## Finishing the draft
+
+1. Replace the `run` stub in `extensions/models/guidance_freshness.ts` with the
+   real behaviour. Keep the argument names: the workflow and the run form
+   depend on them.
+2. Give `ResultSchema.items` the shape of the output above, and add tests for
+   the behaviour to `extensions/models/guidance_freshness_test.ts`. Leave the
+   generated tests as they are: they stub `run`, so they keep passing. Tests
+   of the behaviour call `run` directly with working settings.
+3. If the tests need permissions (`--allow-read`, `--allow-net`, …), add the
+   same flags to the "Test it" command in `README.md` and to the test commands
+   in `.github/workflows/ci.yml`, and, if the repo has a `Makefile`, to its
+   `test` target.
+4. `deno check` and `deno test` must pass before review.
+
+A web UI is Preact rendered on the server, written with `h()` in `.ts`,
+because the swamp registry rejects `.tsx`. The Factory's viewer works this
+way.
+
+## Recipe
+
+These phrases were agreed for this app:
+
+- "ncsc guidance changes": Each listed guidance page reviewed, changed or deprecated since the last check, with its published and reviewed dates, then any page that could not be fetched.
+- "check ncsc guidance": The same.
+
+`workflows/workflow-guidance-freshness-recipe.yaml` sends them to `run`. To finish it:
+
+1. In its `puddlerouterRecipe` tag, set `each.line` to one line of the answer,
+   using fields of each item in `items`, like `{title}`, and make
+   `template` read as the answer should.
+2. You may widen `pattern`, but must not drop an example phrase.
+3. Readiness checks each phrase, and the build result reports how each went.
+
+A recipe calls one method, and has 10 s to answer before the router gives up on it.
+
+- If the entry point ends up with several steps, keep one method that does them
+  all by calling the code directly, and point the recipe at it. Never start
+  `swamp` on the same instance from a method: it waits on its own lock until it
+  fails.
+- If that takes too long, or a step belongs to another extension, add a method
+  that answers from the latest stored result (`context.readResource`), starts
+  nothing new, and says so when nothing has run yet. In the recipe workflow, set
+  `methodName`, and `dataName`, `each` and `template` to fit it.
+- If it needs free text, no recipe can call it: delete the file, take it out of
+  the manifest's `workflows:` and remove the manifest's `puddlerouter-recipe` label.
+  Readiness says so, and no example is reported.
+
+If the recipe's method changes nothing at all, add `effects-read` to the
+manifest's labels: the recipe then answers without asking first, and readiness
+runs it to time it. Otherwise readiness doesn't run it, so time it yourself on
+something safe.
+
+Whoever installs it needs the model instance `guidance-freshness-model` with its settings set.
+A collective other than `@puddleworks` also needs an `allow:` entry in their
+`puddlerouter.yaml`.
+
+<!-- END puddleworks-factory app section -->

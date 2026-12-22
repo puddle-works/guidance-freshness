@@ -1,0 +1,30 @@
+id: 32d6f007-17dd-4940-a603-78b14c7b058e
+name: "@puddleworks/guidance-freshness"
+description: "For a set list of ncsc.gov.uk and gov.uk guidance pages, record each page's title, dates, version and any deprecated, withdrawn or superseded notice as a snapshot, and answer what changed since the previous one, with plain page reads and without calling a model."
+version: 1
+tags:
+  puddle: "true"
+  maxReruns: "5"
+  maxWallClock: "30m"
+
+inputs:
+  type: object
+  properties: {}
+  required: []
+
+jobs:
+  - name: main
+    description: "Run guidance-freshness once with the user's inputs."
+    dependsOn: []
+    weight: 0
+    steps:
+      - name: run
+        description: "One snapshot per run. For each page: its address, title, published date, reviewed date, the modified date the page itself gives, the Last-Modified header, version, and any deprecated, withdrawn or superseded notice with the page it points to; or that it could not be read, with its HTTP status or that there was no answer. ncsc.gov.uk pages are read from their markup with fixed patterns, and a notice counts only when it is in the page's notice box, not in its text; gov.uk pages are read from the gov.uk content API. The answer lists the pages that are different from the previous snapshot, each with its dates: reviewed (a new reviewed date), changed (a new title, published date, modified date or version, or a notice that is gone) or deprecated (a new or different notice, with the page it points to), then every page that could not be read. The Last-Modified header is recorded but never counts as a change on its own. A page that could not be read keeps its last known details for the next comparison. On the first run every page is listed with its dates and the answer says there is no earlier snapshot; a page added to the list later is listed as new. When nothing is different and every page was read, the answer is \"No guidance changed since the last check.\" Page reads start at least one second apart."
+        dependsOn: []
+        weight: 0
+        allowFailure: false
+        task:
+          type: model_method
+          modelIdOrName: guidance-freshness-model
+          methodName: run
+          inputs: {}
