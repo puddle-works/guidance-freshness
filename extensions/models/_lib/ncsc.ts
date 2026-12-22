@@ -26,11 +26,18 @@ const NOUN =
 const WORD =
   "(?!(?:a|an|the|of|in|on|to|for|about|how|why|that|which|where|when|what|whether|if|any|some|all|means?)\\s)[\\w’'-]+\\s+";
 
+// Not "sections of this guidance", nor "if this guidance …".
+const NOT_AFTER =
+  "(?<!\\b(?:of|in|on|by|to|from|with|for|about|if|when|until|unless|before|after|whether)\\s)\\b";
+// "guidance on cloud security principles", but not "guidance on TLS says …".
+const ABOUT =
+  "(?:on|about|for)\\s+(?:(?!(?:says?|said|explains?|covers?|describes?|shows?|lists?|assumes?|notes?|that|which|where|when|how|why|what|if)\\s)[\\w’'-]+\\s+){1,6}?";
+
 /** "These principles are now deprecated": the page is the subject, and the verb is passive. */
 const OF_THE_PAGE = new RegExp(
-  // Not "sections of this guidance", nor "if this guidance …".
-  "(?<!\\b(?:of|in|on|by|to|from|with|for|about|if|when|until|unless|before|after|whether)\\s)" +
-    `\\b(?:this|these)\\s+(?:(?:${WORD}){0,2}(?:collection|set|series|suite)\\s+of\\s+)?(?:${WORD}){0,4}?${NOUN}\\s+` +
+  `${NOT_AFTER}(?:` +
+    `(?:this|these)\\s+(?:(?:${WORD}){0,2}(?:collection|set|series|suite|version|edition)\\s+of\\s+(?:(?:the|our)\\s+)?)?(?:${WORD}){0,4}?${NOUN}\\s+(?:${ABOUT}(?=(?:has|have)\\s))?` +
+    `|the\\s+(?:content|information|guidance|advice)\\s+(?:on|in)\\s+this\\s+(?:page|document|collection)\\s+)` +
     `(?:is|are|was|were|(?:has|have)\\s+${ADVERB}been|will\\s+${ADVERB}be)\\s+${ADVERB}${ENDED}`,
   "i",
 );
