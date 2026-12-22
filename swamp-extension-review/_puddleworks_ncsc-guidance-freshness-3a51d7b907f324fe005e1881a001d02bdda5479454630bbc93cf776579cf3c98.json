@@ -1,0 +1,82 @@
+{
+  "extension": "@puddleworks/ncsc-guidance-freshness",
+  "version": "2026.12.22.1",
+  "reviewedAt": "2026-12-22T15:22:49Z",
+  "dimensions": [
+    {
+      "id": "credentials-secrets",
+      "verdict": "pass",
+      "note": "carried from round 2: carried from round 1: Carried from the review of @puddleworks/guidance-freshness: No credentials, cookies or logins; the one setting is a public address list, and addresses with a login are refused."
+    },
+    {
+      "id": "logging-quality",
+      "verdict": "pass",
+      "note": "carried from round 2: carried from round 1: Carried from the review of @puddleworks/guidance-freshness: Structured info lines at the start, at the over-6 refusal and on completion, with counts and no page text."
+    },
+    {
+      "id": "error-handling",
+      "verdict": "pass",
+      "note": "carried from round 2: carried from round 1: Carried from the review of @puddleworks/guidance-freshness: A bad list throws before any read or write; each unread page has a reason or status."
+    },
+    {
+      "id": "testing-completeness",
+      "verdict": "pass",
+      "note": "make test on this commit: 41 passed, 0 failed. Only README.md changed since round 2, so no new test is needed; the changed commands were tried by hand. Some notice wordings are still missed or invented (E1, E2, low)."
+    },
+    {
+      "id": "idempotency-resilience",
+      "verdict": "pass",
+      "note": "carried from round 2: carried from round 1: Carried from the review of @puddleworks/guidance-freshness: Result before snapshot. The notice pattern took under 1 ms on every hostile 20,000-character sentence tried, and pages of about 5 MB made of notice boxes under 11 ms."
+    },
+    {
+      "id": "api-contracts",
+      "verdict": "pass",
+      "note": "carried from round 2: carried from round 1: Carried from the review of @puddleworks/guidance-freshness: Dates from both sites are kept only as plain ISO dates; 12 live ncsc.gov.uk pages were compared then. This diff changes only the user-agent text sent to the sites."
+    },
+    {
+      "id": "resource-management",
+      "verdict": "pass",
+      "note": "carried from round 2: carried from round 1: Carried from the review of @puddleworks/guidance-freshness: Timers cleared, bodies cancelled or capped at 5 MB, requests aborted at the limit."
+    },
+    {
+      "id": "published-surface-hygiene",
+      "verdict": "pass",
+      "note": "P1 is fixed. The three-line moving block, taken from this commit, was pasted whole in an interactive zsh without startup settings, in throwaway repos holding the old package, its instance and a kept answer. As a bracketed paste and as plain typed lines, the extension, instance and answers all went with no prompt, and the third line was run as written. It then stopped with Workflow not found, as @puddleworks/recipes was not installed there; the README says when to leave that line out. The text above the block still warns that the kept answers are deleted. No home path in the README. The repository address does not exist until the repo is renamed (from round 2, not checked again)."
+    },
+    {
+      "id": "schema-strictness",
+      "verdict": "pass",
+      "note": "carried from round 2: carried from round 1: Carried from the review of @puddleworks/guidance-freshness: Plain z.object schemas, no passthrough; every result field is written and none is a placeholder."
+    },
+    {
+      "id": "lifetime-gc",
+      "verdict": "pass",
+      "note": "carried from round 2: carried from round 1: Carried from the review of @puddleworks/guidance-freshness: result and snapshot are infinite with 100 versions kept, as the README says."
+    },
+    {
+      "id": "crud-completeness",
+      "verdict": "na",
+      "note": "carried from round 2: carried from round 1: Carried from the review of @puddleworks/guidance-freshness: Read-only; it manages no remote resource."
+    },
+    {
+      "id": "preflight-checks",
+      "verdict": "na",
+      "note": "carried from round 2: carried from round 1: Carried from the review of @puddleworks/guidance-freshness: No method changes anything outside swamp's own data."
+    },
+    {
+      "id": "instance-names",
+      "verdict": "pass",
+      "note": "carried from round 2: carried from round 1: Both workflows and the README use ncsc-guidance-freshness-model; it ran beside the old guidance-freshness-model without a clash. result and snapshot are distinct (carried from the review of @puddleworks/guidance-freshness)."
+    },
+    {
+      "id": "data-access",
+      "verdict": "pass",
+      "note": "carried from round 2: carried from round 1: Carried from the review of @puddleworks/guidance-freshness: The snapshot is read as bytes on purpose, so page text is never resolved as a vault reference, and is parsed with a schema."
+    },
+    {
+      "id": "version-upgrades",
+      "verdict": "pass",
+      "note": "carried from round 2: First version under this name, so no upgrade entry is needed. N1 is settled by the planned yank, provided the registry then refuses the pull: with a refused pull the recipe engine's syncPacks indexed only the new recipe once the old extension was removed, whether or not the label search still listed the old one. Not proved on the registry, as nothing was yanked; the lead's check after the yank must confirm it. N2 is settled except for P1. (Round 3: P1 is fixed.)"
+    }
+  ]
+}
