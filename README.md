@@ -59,9 +59,10 @@ Spec: [where it was agreed](http://127.0.0.1:3002/requests/5fafe6e2-be57-4c73-92
   `workflows/workflow-guidance-freshness.yaml`
 - Delivery method: `packaged_script`
 
-Create the model instance the workflow runs:
+Install it in a swamp repo, and create the model instance the workflows run:
 
 ```bash
+swamp extension pull @puddleworks/guidance-freshness
 swamp model create @puddleworks/guidance-freshness guidance-freshness-model \
   --global-arg "pages=https://www.ncsc.gov.uk/collection/cloud https://www.gov.uk/government/publications/cyber-essentials-scheme-overview"
 ```
